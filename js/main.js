@@ -9,6 +9,7 @@
   const badge = $("#badge"), flyer = $("#flyer"), boot = $("#boot"), seek = $("#seek"), snow = $("#snow");
   const loading = $("#loading"), cont = $("#continue"), contact = $("#contact"), playLabel = $("#k-play b");
 
+  const SITE = document.title;   /* the site name lives in one place: <title> in index.html */
   const PROJECTS = window.PROJECTS, CONTACT = window.CONTACT;
   const ALL = [...PROJECTS, CONTACT.sticker];
   const art = (p) => `assets/img/${p.sticker}.webp`;
@@ -303,7 +304,7 @@
   /* ---------- game -> sign ---------- */
   async function exit(push = true) {
     if (busy) return;
-    busy = true; stopCount();
+    busy = true; stopCount(); document.title = SITE;
     const back = current && stickerOf(current); current = null;
     if (push) history.pushState(null, "", location.pathname + location.search);
     sfx("tv_off", 0.9); musicOn();
@@ -324,7 +325,7 @@
     if (!isContact) lastPlayed = i;
     body.classList.toggle("contact", isContact);
     $("#level").textContent = isContact ? "2 PLAYERS" : "LEVEL " + (PROJECTS.length - i);   /* counts down: the biggest project has the highest number */
-    document.title = `${p.name} | PROD BY CELIM`;
+    document.title = `${p.name} | ${SITE}`;
     wear(badge, p); badge.style.setProperty("--bw", Math.max(0.19, Math.min(0.32, p.w / 125)));
     badge.style.setProperty("--br", (p.r > 0 ? -5 : p.r) + "deg");
     badge.classList.toggle("compact", p.w < 32);   /* tall and square ones hang further off the corner, clear of the film */
