@@ -13,6 +13,9 @@
   const ALL = [...PROJECTS, CONTACT.sticker];
   const art = (p) => `assets/img/${p.sticker}.webp`;
 
+  /* Phones get lighter copies of the films, from assets/video/phone (same file names). */
+  const PHONE = Math.min(window.screen.width, window.screen.height) < 600;
+
   /* The wall cuts from its last title card (60.7s) to the same card at 3.7s,
      so it never reaches the switch-off at the end of the original video.
      The vertical cut does the same inside its title glitch (60.6s to 3.53s). */
@@ -138,6 +141,8 @@
   matchMedia("(max-aspect-ratio: 1/1)").addEventListener("change", () => {
     const at = wall.currentTime;
     wall.load();
+    tv.classList.add("still");
+    if (tv.classList.contains("live")) wall.play().catch(() => {});   /* phones load nothing until play() */
     wall.addEventListener("loadedmetadata", () => {
       if (body.dataset.view === "boot") return;
       wall.currentTime = at;
@@ -148,12 +153,16 @@
     tv.classList.remove("off"); tv.classList.add("live"); body.classList.remove("dark");
     wall.currentTime = 0;               /* the switch-on is the first half second of the video itself */
     wall.play().catch(() => {});
+    clearTimeout(stillCue);
+    stillCue = setTimeout(() => { if (wall.readyState < 3 || wall.paused) tv.classList.add("still"); }, 500);
     sfx("tv_on");
   }
+  let stillCue = 0;
+  wall.addEventListener("playing", () => { clearTimeout(stillCue); tv.classList.remove("still"); });
   async function wallOff() {
     sfx("tv_off"); tv.classList.add("off"); body.classList.add("dark");
     await wait(calm ? 20 : 430);
-    tv.classList.remove("live"); wall.pause();
+    clearTimeout(stillCue); tv.classList.remove("live"); wall.pause();
   }
 
   /* ---------- camera ---------- */
@@ -177,13 +186,20 @@
   async function start() {
     if (body.dataset.view !== "boot" || start.done) return;
     start.done = true;
+    /* Phones only load and play a video that was started inside the tap itself. So the wall starts here,
+       hidden behind the title, and is wound back to the beginning when the TV switches on. */
+    const begun = wall.play().catch(() => {});   /* also settles at once when the phone refuses (Low Power Mode) */
+    /* The same goes for the film's sound: allowed here once, it stays allowed, so a swipe down can start it too
+       (iPhones do not count a swipe as a tap). */
+    film.load(); film.play().catch(() => {}); film.pause();
     music.play().catch(() => {}); music.pause();   /* Safari: must be touched inside the click to be allowed later */
-    try { await ac.resume(); } catch {}
+    try { await Promise.race([ac.resume(), wait(600)]); } catch {}
     await soundsReady;
     /* Slow connection: hold here so the switch-on sound lands with the picture. */
     if (wall.readyState < 3) {
       boot.querySelector("span").textContent = "LOADING";
-      await Promise.race([new Promise((r) => wall.addEventListener("canplay", r, { once: true })), wait(8000)]);
+      new Image().src = `assets/img/wall${matchMedia("(max-aspect-ratio: 1/1)").matches ? "-phone" : ""}.webp`;
+      await Promise.race([begun, wait(3000)]);
     }
     boot.style.display = "none";
     wallOn(); cue = setTimeout(musicOn, 950);
@@ -291,7 +307,7 @@
     const back = current && stickerOf(current); current = null;
     if (push) history.pushState(null, "", location.pathname + location.search);
     sfx("tv_off", 0.9); musicOn();
-    film.pause(); screen.classList.remove("on"); screen.classList.add("off"); set.classList.remove("lit");
+    askTap(false); film.pause(); screen.classList.remove("on"); screen.classList.add("off"); set.classList.remove("lit");
     [loading, cont, contact].forEach((e) => (e.hidden = true));
     await wait(calm ? 20 : 380);
     screen.classList.remove("off");
@@ -318,7 +334,13 @@
     map.querySelectorAll(".sticker").forEach((b) => b.setAttribute("aria-current", b.dataset.id === p.id));
     seek.value = 0; seek.style.setProperty("--p", "0%"); $("#clock").textContent = "0:00 / 0:00";
   }
-  function queue(p) { film.src = `assets/video/${p.film}.mp4`; film.preload = "auto"; film.load(); film.muted = muted; }
+  function queue(p) {
+    askTap(false);
+    const full = `assets/video/${p.film}.mp4`;
+    film.dataset.full = PHONE ? full : "";   /* what onerror falls back to when a film has no phone copy yet */
+    film.src = PHONE ? full.replace("video/", "video/phone/") : full;
+    film.preload = "auto"; film.load(); film.muted = muted;
+  }
 
   async function play(p) {
     [loading, cont, contact].forEach((e) => (e.hidden = true));
@@ -330,8 +352,24 @@
     await wait(calm ? 20 : 240);
     if (current !== p) return;          /* left or changed channel during the static */
     if (film.readyState < 3) loading.hidden = false;
-    try { await film.play(); } catch (e) { if (e.name === "NotAllowedError") { setMuted(true); film.play().catch(() => {}); } }
+    try { await film.play(); } catch (e) { if (e.name === "NotAllowedError" && current === p) askTap(true); }
   }
+  /* Last resort when the phone still refuses sound: run the picture silently and let the next tap bring the sound in.
+     The visitor's own SOUND ON / OFF choice is left alone. */
+  let refused = false;
+  function askTap(on) {
+    if (on === refused) return;
+    refused = on;
+    if (!on) return setMuted(muted);
+    film.muted = true; $("#mute").textContent = "TAP FOR SOUND";
+    film.play().catch((e) => { if (refused && e.name === "NotAllowedError") { loading.firstElementChild.textContent = "TAP TO PLAY"; loading.hidden = false; } });
+  }
+  addEventListener("click", (e) => {
+    if (!refused) return;
+    askTap(false);
+    if (!cont.hidden || !e.target.closest("#tap, #loading, #mute, #k-play")) return;
+    e.stopPropagation(); film.play().catch(() => {});
+  }, true);
   function load(p, push = true) {
     if (busy || p === current) return;
     stopCount(); film.pause();
@@ -352,7 +390,10 @@
   film.onplaying = () => { if (!film.paused) musicOff(); loading.hidden = true; playLabel.textContent = "PAUSE"; };
   film.onwaiting = () => { if (body.dataset.view === "game") loading.hidden = false; };
   film.onpause = () => { playLabel.textContent = "PLAY"; };
-  film.onerror = () => { if (film.getAttribute("src")) { loading.hidden = false; loading.firstElementChild.textContent = "FILM NOT FOUND"; } };
+  film.onerror = () => {
+    const full = film.dataset.full;
+    if (full && film.getAttribute("src")) { film.dataset.full = ""; film.src = full; if (set.classList.contains("lit")) film.play().catch(() => {}); return; }
+    if (film.getAttribute("src")) { loading.hidden = false; loading.firstElementChild.textContent = "FILM NOT FOUND"; } };
   film.onloadstart = () => { loading.firstElementChild.textContent = "LOADING"; };
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   /* Fill whole blocks only (one block + gap = 15px), like a health bar. */

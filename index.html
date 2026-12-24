@@ -6,7 +6,8 @@
 <title>PROD BY CELIM</title>
 <meta name="description" content="Films by PROD BY CELIM. Pick a sticker on the sign.">
 <meta name="theme-color" content="#0a0b0b">
-<link rel="icon" href="assets/img/sign.webp" type="image/webp">
+<link rel="icon" href="assets/img/tab-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/img/tab-192.png" type="image/png" sizes="192x192">
 <!-- share -->
 <link rel="apple-touch-icon" href="assets/img/icon.png">
 <link rel="canonical" href="https://oo868462-rgb.github.io/">
@@ -22,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=6d585edd">
 </head>
 <body data-view="boot">
 
@@ -30,9 +31,11 @@
 <div id="tv" aria-hidden="true">
   <div class="tube">
     <video id="wall" muted playsinline preload="auto">
-      <!-- Upright screens get the vertical cut (AV1, or HEVC on iPhones). Same rule as the phone layout in style.css. -->
-      <source media="(max-aspect-ratio: 1/1)" src="assets/video/tv-wall-phone.webm" type='video/webm; codecs="av01.0.08M.08"'>
-      <source media="(max-aspect-ratio: 1/1)" src="assets/video/tv-wall-phone.mp4" type='video/mp4; codecs="hvc1.1.6.L120.90"'>
+      <!-- Upright screens get the vertical cut (same rule as the phone layout in style.css): full size on tablets,
+           and a lighter one on phones, in H.264 because every phone plays it. -->
+      <source media="(max-aspect-ratio: 1/1) and (min-width: 700px)" src="assets/video/tv-wall-phone.webm" type='video/webm; codecs="av01.0.08M.08"'>
+      <source media="(max-aspect-ratio: 1/1) and (min-width: 700px)" src="assets/video/tv-wall-phone.mp4" type='video/mp4; codecs="hvc1.1.6.L120.90"'>
+      <source media="(max-aspect-ratio: 1/1)" src="assets/video/tv-wall-phone-h264.mp4" type="video/mp4">
       <source src="assets/video/tv-wall.webm" type='video/webm; codecs="av01.0.08M.08"'>
       <source src="assets/video/tv-wall.mp4" type="video/mp4">
     </video>
@@ -124,9 +127,9 @@
 
 <div id="crt" aria-hidden="true"></div>
 
-<script src="js/projects.js"></script>
-<script src="js/sfx.js"></script>
-<script src="js/streaks.js"></script>
-<script src="js/main.js"></script>
+<script src="js/projects.js?v=7f0c6e3b"></script>
+<script src="js/sfx.js?v=8e9746e7"></script>
+<script src="js/streaks.js?v=74baec03"></script>
+<script src="js/main.js?v=a3b4846c"></script>
 </body>
 </html>
