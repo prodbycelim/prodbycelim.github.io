@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PROD BY CELIM</title>
+<meta name="description" content="Films by PROD BY CELIM. Pick a sticker on the sign.">
+<meta name="theme-color" content="#0a0b0b">
+<link rel="icon" href="assets/img/sign.webp" type="image/webp">
+<!-- share -->
+<link rel="apple-touch-icon" href="assets/img/icon.png">
+<link rel="canonical" href="https://oo868462-rgb.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PROD BY CELIM">
+<meta property="og:description" content="Films by PROD BY CELIM. Pick a sticker on the sign.">
+<meta property="og:url" content="https://oo868462-rgb.github.io/">
+<meta property="og:image" content="https://oo868462-rgb.github.io/assets/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-view="boot">
+
+<!-- The TV wall. Lives behind everything and only exists while you are at the sign. -->
+<div id="tv" aria-hidden="true">
+  <div class="tube">
+    <video id="wall" muted playsinline preload="auto">
+      <!-- Upright screens get the vertical cut (AV1, or HEVC on iPhones). Same rule as the phone layout in style.css. -->
+      <source media="(max-aspect-ratio: 1/1)" src="assets/video/tv-wall-phone.webm" type='video/webm; codecs="av01.0.08M.08"'>
+      <source media="(max-aspect-ratio: 1/1)" src="assets/video/tv-wall-phone.mp4" type='video/mp4; codecs="hvc1.1.6.L120.90"'>
+      <source src="assets/video/tv-wall.webm" type='video/webm; codecs="av01.0.08M.08"'>
+      <source src="assets/video/tv-wall.mp4" type="video/mp4">
+    </video>
+    <i class="burn"></i>
+  </div>
+</div>
+
+<!-- Everything that moves when the camera goes down the pole. -->
+<div id="world">
+  <div id="pole" aria-hidden="true"></div>
+
+  <main id="sign-stage" aria-label="Projects">
+    <h1 class="sr">PROD BY CELIM, films</h1>
+    <div id="sign"><img class="plate" src="assets/img/sign.webp" alt="" draggable="false"></div>
+  </main>
+
+  <section id="game" aria-label="Project player" inert>
+    <div class="set">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="bezel">
+        <div class="screen" id="screen">
+          <div class="picture">
+            <video id="film" playsinline preload="none"></video>
+            <canvas id="snow" width="200" height="150" aria-hidden="true"></canvas>
+            <i class="burn"></i>
+          </div>
+          <div class="osd" id="loading" hidden><p>LOADING</p></div>
+          <div class="osd" id="continue" hidden>
+            <p>CONTINUE?</p>
+            <output id="count">9</output>
+            <div class="row">
+              <button type="button" id="c-next">NEXT LEVEL</button>
+              <button type="button" id="c-replay">REPLAY</button>
+            </div>
+          </div>
+          <div class="osd" id="contact" hidden>
+            <canvas id="streaks" width="1" height="480" aria-hidden="true"></canvas>
+            <p id="mode">WANNA COLLAB?</p>
+            <div class="side home"><div class="name"><b>1P</b><span id="me"></span><i class="form"></i></div><em>READY</em></div>
+            <div class="side away"><div class="name"><b>2P</b><span id="you">???</span><i class="form"></i></div><em id="state">OPEN</em></div>
+            <img class="pad one" src="assets/img/pad-1p.webp" alt="" draggable="false">
+            <div class="pad two"><img src="assets/img/pad-2p.webp" alt="" draggable="false"><i class="go"></i></div>
+            <div class="pass" aria-hidden="true"><i><b class="ball"><img src="assets/img/ball.webp" alt="" draggable="false"></b></i></div>
+            <button type="button" id="join">JOIN IN AS PLAYER 2</button>
+            <div class="links" id="links"></div>
+            <div id="kick" aria-hidden="true"><p>KICK OFF!</p><b class="ball"><img src="assets/img/ball.webp" alt="" draggable="false"></b></div>
+          </div>
+          <button type="button" class="tap" id="tap" aria-label="Play or pause"></button>
+          <i class="glass" aria-hidden="true"></i>
+        </div>
+        <i class="shell" aria-hidden="true"></i>
+        <div class="energy" id="energy">
+          <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Film progress">
+          <span id="clock">0:00 / 0:00</span>
+        </div>
+        <p id="help" role="status"></p>
+      </div>
+      <div id="badge"></div>
+    </div>
+
+    <div class="left">
+      <h2 id="level">LEVEL 8</h2>
+      <nav id="map" aria-label="Choose a level"></nav>
+    </div>
+
+    <div class="right">
+      <button type="button" id="next" aria-label="Next level">
+        <span>NEXT</span><img alt="" draggable="false">
+      </button>
+    </div>
+
+    <div class="keys">
+      <button type="button" id="k-exit"><kbd>ESC</kbd>SIGN</button>
+      <button type="button" id="k-play"><kbd>SPACE</kbd><b>PAUSE</b></button>
+      <button type="button" id="k-prev"><kbd>&larr;</kbd>PREV</button>
+      <button type="button" id="k-next"><kbd>&rarr;</kbd>NEXT</button>
+      <button type="button" id="k-full"><kbd>F</kbd>FULL</button>
+    </div>
+  </section>
+</div>
+
+<div id="flyer" aria-hidden="true" hidden></div>
+<button type="button" id="mute" aria-pressed="false">SOUND ON</button>
+
+<button type="button" id="boot">
+  <img src="assets/img/logo.webp" alt="PROD BY CELIM">
+  <span>PRESS START</span>
+</button>
+
+<div id="crt" aria-hidden="true"></div>
+
+<script src="js/projects.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/streaks.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
